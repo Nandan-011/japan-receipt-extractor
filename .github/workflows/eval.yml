@@ -1,0 +1,14 @@
+name: tests and eval
+on: [push, pull_request]
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python data/generate.py && git diff --exit-code data/receipts.jsonl   # dataset is reproducible
+      - run: pytest -q
+      - run: python -m evals.run --extractor rules --fail-under 0.95 --gate-tier clean

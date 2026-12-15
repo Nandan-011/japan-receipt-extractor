@@ -1,0 +1,579 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Receipt extraction eval report</title>
+<style>
+body{font:15px/1.5 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#1f1f1f;background:#fbfaf8}
+h1{font-size:1.6rem;margin-bottom:.2rem} .sub{color:#666;margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin:1.2rem 0}
+.card{background:#fff;border:1px solid #e6e3de;border-radius:10px;padding:1rem} .card h3{margin:0 0 .3rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.8rem} .stats b{font-size:1.4rem;display:block} .stats span{color:#666;font-size:.85rem}
+.lbl{font-size:12px;fill:#333} .val{font-size:11px;fill:#555}
+.key{margin-right:1rem;font-size:.9rem} .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:.35rem}
+details{background:#fff;border:1px solid #e6e3de;border-radius:8px;margin:.4rem 0;padding:.4rem .8rem} summary{cursor:pointer;font-weight:600}
+.fail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1rem;margin-top:.6rem}
+pre{background:#f4f2ee;padding:.6rem;border-radius:6px;font-size:12px;white-space:pre-wrap;margin:0}
+table{border-collapse:collapse;font-size:13px;width:100%} td,th{border-bottom:1px solid #eee;padding:.25rem .4rem;text-align:left;vertical-align:top;word-break:break-all}
+.bad{color:#b3261e} .flag{color:#8a5a00;font-size:.85rem}
+@media(max-width:700px){.fail{grid-template-columns:1fr}}
+</style></head><body>
+<h1>Japanese receipt extraction: eval report</h1>
+<p class="sub">160 synthetic receipts (40 clean, 40 noisy OCR, 40 hard layouts, 40 held-out layouts), exact-match scoring per field.</p>
+<div class="cards"><div class="card"><h3>Rule-based baseline</h3>
+<div class="stats"><div><b>76.0%</b><span>mean field accuracy</span></div>
+<div><b>88.0%</b><span>line-item F1</span></div>
+<div><b>75.0%</b><span>receipts exactly right</span></div>
+<div><b>77.5%</b><span>schema-valid</span></div></div></div></div>
+<h2>Accuracy by field</h2><p><span class="key"><i style="background:#8a8f98"></i>Rule-based baseline</span></p><svg viewBox="0 0 640 270" width="100%" role="img" aria-label="Accuracy by field"><text x="150" y="21.0" text-anchor="end" class="lbl">store_name</text><rect x="160" y="10" width="330.0" height="12" rx="2" fill="#8a8f98"/><text x="495.0" y="20" class="val">75.0%</text><text x="150" y="45.0" text-anchor="end" class="lbl">date</text><rect x="160" y="34" width="341.0" height="12" rx="2" fill="#8a8f98"/><text x="506.0" y="44" class="val">77.5%</text><text x="150" y="69.0" text-anchor="end" class="lbl">time</text><rect x="160" y="58" width="330.0" height="12" rx="2" fill="#8a8f98"/><text x="495.0" y="68" class="val">75.0%</text><text x="150" y="93.0" text-anchor="end" class="lbl">total</text><rect x="160" y="82" width="341.0" height="12" rx="2" fill="#8a8f98"/><text x="506.0" y="92" class="val">77.5%</text><text x="150" y="117.0" text-anchor="end" class="lbl">tax_8</text><rect x="160" y="106" width="332.8" height="12" rx="2" fill="#8a8f98"/><text x="497.8" y="116" class="val">75.6%</text><text x="150" y="141.0" text-anchor="end" class="lbl">tax_10</text><rect x="160" y="130" width="335.5" height="12" rx="2" fill="#8a8f98"/><text x="500.5" y="140" class="val">76.2%</text><text x="150" y="165.0" text-anchor="end" class="lbl">payment_method</text><rect x="160" y="154" width="335.5" height="12" rx="2" fill="#8a8f98"/><text x="500.5" y="164" class="val">76.2%</text><text x="150" y="189.0" text-anchor="end" class="lbl">invoice_number</text><rect x="160" y="178" width="332.8" height="12" rx="2" fill="#8a8f98"/><text x="497.8" y="188" class="val">75.6%</text><text x="150" y="213.0" text-anchor="end" class="lbl">phone</text><rect x="160" y="202" width="330.0" height="12" rx="2" fill="#8a8f98"/><text x="495.0" y="212" class="val">75.0%</text><text x="150" y="237.0" text-anchor="end" class="lbl">items</text><rect x="160" y="226" width="387.2" height="12" rx="2" fill="#8a8f98"/><text x="552.2" y="236" class="val">88.0%</text></svg>
+<h2>Failure cases</h2><h3>Rule-based baseline: 40 failing receipts</h3><details><summary>h001 · heldout</summary><div class='fail'><pre>★ いらっしゃいませ ★
+らーめん 一心
+Tel.052(268)3670
+登録番号 T 9103766064950
+2025年 3月 14日（金） 午後5時00分
+======================
+醤油らーめん
+    2点 @850 → 1,700
+======================
+税抜合計  1,700
+消費税 10%  170
+総合計  1,870円
+QRコード  1,870
+またお越しくださいませ</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h002 · heldout</summary><div class='fail'><pre>★ いらっしゃいませ ★
+ドラッグ ハナミズキ 池袋店
+Tel.03(2598)2011
+登録番号 T 8696398500759
+2025-05-28（水） 8時09分
+・・・・・・・・・・・・
+ばんそうこう
+    398
+目薬
+    2点 @698 → 1,396
+・・・・・・・・・・・・
+税抜合計  1,794
+消費税 10%  179
+総合計  1,973円
+スマホ決済  1,973
+またお越しくださいませ</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h003 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+フレッシュ青果 錦市場店
+Tel.075(518)2276
+登録番号 T 5915734003607
+2026年 10月 8日（木） 11時34分
+(軽)たまご 10個
+    2点 @268 → 536
+(軽)食パン 6枚
+    3点 @178 → 534
+(軽)牛乳 1L
+    238
+お支払金額  1,308円
+内税額(8%)  96
+現金お預り  2,000
+おつり  692
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h004 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+フレッシュ青果 錦市場店
+Tel.075(412)9076
+登録番号 T 0111685197343
+R8.3.20（金） 午後10時47分
+======================
+鶏もも肉(軽) x2 ........ 824
+たまご 10個(軽) ........ 268
+======================
+税抜合計  1,092
+消費税 8%  87
+お支払金額  1,179円
+QRコード  1,179
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h005 · heldout</summary><div class='fail'><pre>＊＊ RECEIPT ＊＊
+らーめん 一心
+Tel.052(193)9527
+登録番号 T 7886433600048
+R6.3.21（木） 18時37分
+ライス
+    200
+味玉
+    150
+醤油らーめん
+    850
+税抜合計  1,200
+消費税 10%  120
+お支払金額  1,320円
+クレジット決済  1,320
+またお越しくださいませ</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h006 · heldout</summary><div class='fail'><pre>★ いらっしゃいませ ★
+フレッシュ青果 錦市場店
+Tel.075(788)9029
+登録番号 T 1344009344839
+R7.2.23（日） 午後5時21分
+======================
+牛乳 1L(軽) ........ 238
+食パン 6枚* x3 ........ 534
+トイレットペーパー x3 ........ 1,644
+キャベツ(軽) x3 ........ 474
+鶏もも肉* ........ 412
+======================
+お支払金額  3,302円
+内税額(8%)  122
+内税額(10%)  149
+電子マネー支払  3,302
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h007 · heldout</summary><div class='fail'><pre>＊＊ RECEIPT ＊＊
+カフェ こもれび 吉祥寺店
+Tel.0422(697)1288
+2024-09-06（金） 午前10時28分
+・・・・・・・・・・・・
+あんぱん* ........ 200
+クロワッサン(軽) x2 ........ 520
+アイスティー x2 ........ 860
+チーズケーキ ........ 480
+・・・・・・・・・・・・
+総合計  2,060円
+内税額(8%)  53
+内税額(10%)  121
+クレジット決済  2,060
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h008 · heldout</summary><div class='fail'><pre>＊＊ RECEIPT ＊＊
+カフェ こもれび 吉祥寺店
+Tel.0422(548)2682
+登録番号 T 8502532924211
+R7.1.16（木） 午後7時05分
+======================
+ブレンドコーヒー
+    2点 @450 → 900
+======================
+合計金額  900円
+内税額(10%)  81
+スマホ決済  900
+またお越しくださいませ</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;</td></tr></table></div></div></details><details><summary>h009 · heldout</summary><div class='fail'><pre>★ いらっしゃいませ ★
+カフェ こもれび 吉祥寺店
+Tel.0422(308)5248
+登録番号 T 0611958728974
+R7.1.1（水） 午後5時00分
+・・・・・・・・・・・・
+ブレンドコーヒー x2 ........ 900
+チーズケーキ ........ 480
+カフェラテ ........ 520
+・・・・・・・・・・・・
+お支払金額  1,900円
+内税額(10%)  172
+カード  1,900
+またお越しくださいませ</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h010 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+まるやまスーパー 梅田店
+Tel.06(4387)1235
+登録番号 T 8003394056986
+2024-02-10（土） 11時33分
+・・・・・・・・・・・・
+(軽)たまご 10個
+    268
+台所用洗剤
+    3点 @298 → 894
+*牛乳 1L
+    238
+*鶏もも肉
+    3点 @412 → 1,236
+*食パン 6枚
+    178
+・・・・・・・・・・・・
+総合計  2,814円
+内税額(8%)  142
+内税額(10%)  81
+現金お預り  3,000
+おつり  186
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h011 · heldout</summary><div class='fail'><pre>＊＊ RECEIPT ＊＊
+サンライズマート 新宿東口店
+Tel.03(7933)9778
+R6.1.7（日） 午後4時15分
+・・・・・・・・・・・・
+(軽)緑茶 500ml  x2 @140  280
+・・・・・・・・・・・・
+合計金額  280円
+内税額(8%)  20
+電子マネー支払  280
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;</td></tr></table></div></div></details><details><summary>h012 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+サンライズマート 新宿東口店
+Tel.03(1903)5773
+登録番号 T 3060552037981
+2024年 6月 19日（水） 8時31分
+・・・・・・・・・・・・
+ビニール傘 ........ 700
+・・・・・・・・・・・・
+税抜合計  700
+消費税 10%  70
+総合計  770円
+現金お預り  1,000
+おつり  230
+またお越しくださいませ</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h013 · heldout</summary><div class='fail'><pre>★ いらっしゃいませ ★
+まるやまスーパー 梅田店
+Tel.06(8721)1068
+登録番号 T 1314723343584
+2025-02-13（木） 18時26分
+・・・・・・・・・・・・
+鶏もも肉* ........ 412
+トイレットペーパー ........ 548
+・・・・・・・・・・・・
+税抜合計  960
+消費税 8%  32
+消費税 10%  54
+お支払金額  1,046円
+クレジット決済  1,046
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h014 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+フレッシュ青果 錦市場店
+Tel.075(338)4781
+登録番号 T 2941822407925
+2025-09-13（土） 午前10時22分
+・・・・・・・・・・・・
+*牛乳 1L
+    238
+・・・・・・・・・・・・
+税抜合計  238
+消費税 8%  19
+合計金額  257円
+QRコード  257
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;</td></tr></table></div></div></details><details><summary>h015 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+カフェ こもれび 吉祥寺店
+Tel.0422(361)5965
+2026-09-10（木） 19時02分
+アイスティー
+    3点 @430 → 1,290
+税抜合計  1,290
+消費税 10%  129
+合計金額  1,419円
+電子マネー支払  1,419
+またお越しくださいませ</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;</td></tr></table></div></div></details><details><summary>h016 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+らーめん 一心
+Tel.052(731)8676
+登録番号 T 8604907141531
+2025-11-23（日） 9時36分
+======================
+瓶ビール ........ 650
+======================
+合計金額  650円
+内税額(10%)  59
+現金お預り  1,000
+おつり  350
+またお越しくださいませ</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;</td></tr></table></div></div></details><details><summary>h017 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+ミドリ屋ベーカリー 横浜西口店
+Tel.045(483)4578
+登録番号 T 7698160067848
+R8.2.4（水） 午後6時40分
+ブレンドコーヒー x2 ........ 900
+アイスティー x3 ........ 1,290
+カフェラテ x2 ........ 1,040
+チーズケーキ ........ 480
+税抜合計  3,710
+消費税 10%  371
+総合計  4,081円
+スマホ決済  4,081
+またお越しくださいませ</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h018 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+ブックガーデン 天神店
+Tel.092(170)6165
+登録番号 T 3787232331839
+R8.4.28（火） 午後4時25分
+・・・・・・・・・・・・
+ブックカバー  x1 @330  330
+付箋  x1 @385  385
+ノート B5  x3 @220  660
+・・・・・・・・・・・・
+合計金額  1,375円
+内税額(10%)  125
+QRコード  1,375
+またお越しくださいませ</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;</td></tr></table></div></div></details><details><summary>h019 · heldout</summary><div class='fail'><pre>★ いらっしゃいませ ★
+フレッシュ青果 錦市場店
+Tel.075(946)2615
+登録番号 T 8490446229705
+2026-10-27（火） 午後8時19分
+======================
+(軽)牛乳 1L
+    238
+*鶏もも肉
+    412
+======================
+合計金額  650円
+内税額(8%)  48
+QRコード  650
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;</td></tr></table></div></div></details><details><summary>h020 · heldout</summary><div class='fail'><pre>★ いらっしゃいませ ★
+まるやまスーパー 梅田店
+Tel.06(4988)9543
+2026-01-02（金） 13時01分
+*りんご
+    128
+お支払金額  128円
+内税額(8%)  9
+お預り  1,000
+おつり  872
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h021 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+フレッシュ青果 錦市場店
+Tel.075(838)2060
+登録番号 T 5216351251334
+2026年 6月 10日（水） 午後2時48分
+======================
+*食パン 6枚  x3 @178  534
+台所用洗剤  x1 @298  298
+(軽)鶏もも肉  x2 @412  824
+(軽)たまご 10個  x3 @268  804
+(軽)牛乳 1L  x1 @238  238
+======================
+税抜合計  2,698
+消費税 8%  192
+消費税 10%  29
+総合計  2,919円
+電子マネー支払  2,919
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h022 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+ミドリ屋ベーカリー 横浜西口店
+Tel.045(244)8322
+2025年 2月 14日（金） 13時09分
+・・・・・・・・・・・・
+(軽)あんぱん
+    200
+(軽)クロワッサン
+    260
+・・・・・・・・・・・・
+総合計  460円
+内税額(8%)  34
+電子マネー支払  460
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h023 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+ミドリ屋ベーカリー 横浜西口店
+Tel.045(454)7009
+2025-01-16（木） 午後3時35分
+*クロワッサン  x1 @260  260
+チーズケーキ  x1 @480  480
+カフェラテ  x2 @520  1,040
+税抜合計  1,780
+消費税 8%  20
+消費税 10%  152
+総合計  1,952円
+カード  1,952
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h024 · heldout</summary><div class='fail'><pre>★ いらっしゃいませ ★
+らーめん 一心
+Tel.052(696)1268
+登録番号 T 3795237916930
+2026年 1月 26日（月） 13時00分
+醤油らーめん
+    850
+味玉
+    2点 @150 → 300
+瓶ビール
+    650
+税抜合計  1,800
+消費税 10%  180
+合計金額  1,980円
+IC決済  1,980
+またお越しくださいませ</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>store_name</td><td>らーめん 一心</td><td class='bad'>★ いらっしゃいませ ★</td></tr><tr><td>time</td><td>13:00</td><td class='bad'>None</td></tr><tr><td>tax_10</td><td>180</td><td class='bad'>0</td></tr><tr><td>payment_method</td><td>e_money</td><td class='bad'>cash</td></tr><tr><td>invoice_number</td><td>T3795237916930</td><td class='bad'>None</td></tr><tr><td>phone</td><td>052-696-1268</td><td class='bad'>None</td></tr><tr><td>items</td><td>[(&#x27;味玉&#x27;, 2, 300, False), (&#x27;瓶ビール&#x27;, 1, 650, False), (&#x27;醤油らーめん&#x27;, 1, 850, False)]</td><td class='bad'>[]</td></tr></table></div></div></details><details><summary>h025 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+サンライズマート 新宿東口店
+Tel.03(1439)3490
+R7.3.11（火） 午後12時37分
+・・・・・・・・・・・・
+からあげ棒* x2 ........ 360
+・・・・・・・・・・・・
+お支払金額  360円
+内税額(8%)  26
+電子マネー支払  360
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h026 · heldout</summary><div class='fail'><pre>★ いらっしゃいませ ★
+らーめん 一心
+Tel.052(799)2341
+登録番号 T 9470951472071
+2024年 5月 1日（水） 18時09分
+======================
+餃子 6個  x1 @380  380
+味玉  x1 @150  150
+瓶ビール  x1 @650  650
+醤油らーめん  x1 @850  850
+======================
+税抜合計  2,030
+消費税 10%  203
+お支払金額  2,233円
+クレジット決済  2,233
+またお越しくださいませ</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h027 · heldout</summary><div class='fail'><pre>＊＊ RECEIPT ＊＊
+サンライズマート 新宿東口店
+Tel.03(8226)1454
+2025-04-27（日） 21時04分
+・・・・・・・・・・・・
+ボールペン 黒 ........ 120
+ビニール傘 x2 ........ 1,400
+からあげ棒(軽) ........ 180
+カップ麺 しょうゆ(軽) ........ 214
+・・・・・・・・・・・・
+税抜合計  1,914
+消費税 8%  31
+消費税 10%  152
+合計金額  2,097円
+カード  2,097
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;</td></tr></table></div></div></details><details><summary>h028 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+ミドリ屋ベーカリー 横浜西口店
+Tel.045(103)4415
+登録番号 T 1650711343781
+2024年 2月 24日（土） 午後5時35分
+・・・・・・・・・・・・
+カフェラテ
+    2点 @520 → 1,040
+(軽)クロワッサン
+    260
+アイスティー
+    3点 @430 → 1,290
+(軽)あんぱん
+    200
+・・・・・・・・・・・・
+合計金額  2,790円
+内税額(8%)  34
+内税額(10%)  211
+IC決済  2,790
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>store_name</td><td>ミドリ屋ベーカリー 横浜西口店</td><td class='bad'>毎度ありがとうございます</td></tr><tr><td>time</td><td>17:35</td><td class='bad'>None</td></tr><tr><td>tax_8</td><td>34</td><td class='bad'>0</td></tr><tr><td>tax_10</td><td>211</td><td class='bad'>0</td></tr><tr><td>payment_method</td><td>e_money</td><td class='bad'>cash</td></tr><tr><td>invoice_number</td><td>T1650711343781</td><td class='bad'>None</td></tr><tr><td>phone</td><td>045-103-4415</td><td class='bad'>None</td></tr><tr><td>items</td><td>[(&#x27;あんぱん&#x27;, 1, 200, True), (&#x27;アイスティー&#x27;, 3, 1290, False), (&#x27;カフェラテ&#x27;, 2, 1040, False), (&#x27;クロワッサン&#x27;, 1, 260, True)]</td><td class='bad'>[]</td></tr></table></div></div></details><details><summary>h029 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+まるやまスーパー 梅田店
+Tel.06(8580)2858
+2026年 3月 15日（日） 午後12時51分
+*鶏もも肉  x2 @412  824
+*キャベツ  x1 @158  158
+*食パン 6枚  x1 @178  178
+*りんご  x1 @128  128
+税抜合計  1,288
+消費税 8%  103
+合計金額  1,391円
+クレジット決済  1,391
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>store_name</td><td>まるやまスーパー 梅田店</td><td class='bad'>毎度ありがとうございます</td></tr><tr><td>time</td><td>12:51</td><td class='bad'>None</td></tr><tr><td>tax_8</td><td>103</td><td class='bad'>0</td></tr><tr><td>phone</td><td>06-8580-2858</td><td class='bad'>None</td></tr><tr><td>items</td><td>[(&#x27;りんご&#x27;, 1, 128, True), (&#x27;キャベツ&#x27;, 1, 158, True), (&#x27;食パン 6枚&#x27;, 1, 178, True), (&#x27;鶏もも肉&#x27;, 2, 824, True)]</td><td class='bad'>[]</td></tr></table></div></div></details><details><summary>h030 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+サンライズマート 新宿東口店
+Tel.03(6115)1446
+登録番号 T 1947728645895
+R8.7.7（火） 8時05分
+電池 単3 4本  x1 @498  498
+*サンドイッチ たまご  x1 @298  298
+*おにぎり 鮭  x1 @160  160
+税抜合計  956
+消費税 8%  36
+消費税 10%  49
+お支払金額  1,041円
+電子マネー支払  1,041
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h031 · heldout</summary><div class='fail'><pre>＊＊ RECEIPT ＊＊
+フレッシュ青果 錦市場店
+Tel.075(817)3243
+登録番号 T 2325400484305
+R7.8.23（土） 14時33分
+======================
+(軽)豆腐 3P  x3 @98  294
+*りんご  x2 @128  256
+*たまご 10個  x1 @268  268
+======================
+税抜合計  818
+消費税 8%  65
+合計金額  883円
+お預り  1,000
+おつり  117
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;</td></tr></table></div></div></details><details><summary>h032 · heldout</summary><div class='fail'><pre>★ いらっしゃいませ ★
+フレッシュ青果 錦市場店
+Tel.075(676)6378
+登録番号 T 7954914688767
+2026年 10月 17日（土） 12時38分
+たまご 10個* ........ 268
+牛乳 1L(軽) x3 ........ 714
+合計金額  982円
+内税額(8%)  72
+QRコード  982
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>store_name</td><td>フレッシュ青果 錦市場店</td><td class='bad'>★ いらっしゃいませ ★</td></tr><tr><td>time</td><td>12:38</td><td class='bad'>None</td></tr><tr><td>tax_8</td><td>72</td><td class='bad'>0</td></tr><tr><td>invoice_number</td><td>T7954914688767</td><td class='bad'>None</td></tr><tr><td>phone</td><td>075-676-6378</td><td class='bad'>None</td></tr><tr><td>items</td><td>[(&#x27;たまご 10個&#x27;, 1, 268, True), (&#x27;牛乳 1L&#x27;, 3, 714, True)]</td><td class='bad'>[]</td></tr></table></div></div></details><details><summary>h033 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+まるやまスーパー 梅田店
+Tel.06(2190)4910
+登録番号 T 1293444255038
+R6.1.17（水） 午後7時51分
+・・・・・・・・・・・・
+(軽)牛乳 1L  x1 @238  238
+台所用洗剤  x3 @298  894
+・・・・・・・・・・・・
+税抜合計  1,132
+消費税 8%  19
+消費税 10%  89
+お支払金額  1,240円
+スマホ決済  1,240
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h034 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+まるやまスーパー 梅田店
+Tel.06(2509)8259
+登録番号 T 6032881302855
+2025年 6月 25日（水） 午前10時23分
+======================
+(軽)豆腐 3P
+    2点 @98 → 196
+*鶏もも肉
+    412
+======================
+税抜合計  608
+消費税 8%  48
+総合計  656円
+お預り  1,000
+おつり  344
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h035 · heldout</summary><div class='fail'><pre>★ いらっしゃいませ ★
+らーめん 一心
+Tel.052(125)9858
+R7.6.3（火） 午後7時10分
+餃子 6個
+    380
+ライス
+    3点 @200 → 600
+醤油らーめん
+    2点 @850 → 1,700
+瓶ビール
+    650
+合計金額  3,330円
+内税額(10%)  302
+クレジット決済  3,330
+またお越しくださいませ</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;</td></tr></table></div></div></details><details><summary>h036 · heldout</summary><div class='fail'><pre>＊＊ RECEIPT ＊＊
+まるやまスーパー 梅田店
+Tel.06(6402)3527
+2026-05-23（土） 20時37分
+======================
+(軽)豆腐 3P
+    3点 @98 → 294
+トイレットペーパー
+    3点 @548 → 1,644
+======================
+税抜合計  1,938
+消費税 8%  23
+消費税 10%  164
+お支払金額  2,125円
+電子マネー支払  2,125
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h037 · heldout</summary><div class='fail'><pre>★ いらっしゃいませ ★
+ドラッグ ハナミズキ 池袋店
+Tel.03(6660)1828
+R8.2.3（火） 午後3時27分
+のど飴(軽) x3 ........ 594
+目薬 ........ 698
+合計金額  1,292円
+内税額(8%)  44
+内税額(10%)  63
+IC決済  1,292
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;</td></tr></table></div></div></details><details><summary>h038 · heldout</summary><div class='fail'><pre>＊＊ RECEIPT ＊＊
+カフェ こもれび 吉祥寺店
+Tel.0422(206)6550
+登録番号 T 0769924238756
+R7.1.12（日） 午後1時09分
+・・・・・・・・・・・・
+アイスティー ........ 430
+ブレンドコーヒー ........ 450
+あんぱん(軽) ........ 200
+・・・・・・・・・・・・
+合計金額  1,080円
+内税額(8%)  14
+内税額(10%)  80
+QRコード  1,080
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;</td></tr></table></div></div></details><details><summary>h039 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+サンライズマート 新宿東口店
+Tel.03(1769)9219
+登録番号 T 4019828591227
+2025-05-25（日） 9時47分
+・・・・・・・・・・・・
+(軽)緑茶 500ml  x2 @140  280
+(軽)からあげ棒  x1 @180  180
+・・・・・・・・・・・・
+税抜合計  460
+消費税 8%  36
+総合計  496円
+QRコード  496
+*・(軽) は軽減税率(8%)対象商品です</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details><details><summary>h040 · heldout</summary><div class='fail'><pre>毎度ありがとうございます
+らーめん 一心
+Tel.052(437)7654
+登録番号 T 7191244763827
+R7.6.7（土） 14時48分
+餃子 6個
+    380
+瓶ビール
+    650
+ライス
+    3点 @200 → 600
+味玉
+    3点 @150 → 450
+醤油らーめん
+    2点 @850 → 1,700
+税抜合計  3,780
+消費税 10%  378
+総合計  4,158円
+スマホ決済  4,158
+またお越しくださいませ</pre><div><table><tr><th>Field</th><th>Expected</th><th>Got</th></tr><tr><td>(output)</td><td>schema-valid receipt</td><td class='bad'>schema: date: Value error, date must be YYYY-MM-DD, got &#x27;&#x27;; total: Input should be greater than or equal to 0</td></tr></table></div></div></details>
+</body></html>
