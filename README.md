@@ -75,4 +75,4 @@ The default model is `claude-opus-5-5` at low effort. Swapping models is one env
 
 ## Stack
 
-Python 3.12 · Pydantic v2 · Anthropic Python SDK (structured outputs) · pytest · GitHub Actions. No framework: the whole pipeline is about 600 lines, so every step is readable.
+Python 3.12 · Pydantic v2 · Anthropic Python SDK (structured outputs) · pytest · GitHub Actions. No framework: the whole pipeline is about 700 lines, so every step is readable.
