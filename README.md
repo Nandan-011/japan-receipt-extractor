@@ -2,6 +2,8 @@
 
 Turns OCR text of Japanese receipts (レシート / 領収書) into validated, structured JSON, and **measures how often it's right**, field by field.
 
+![Eval report: headline scores and accuracy per field](docs/report.png)
+
 ## Results
 
 160 labelled receipts, exact-match scoring. Full breakdown and every failure case: [`reports/REPORT.md`](reports/REPORT.md) · visual report: [`reports/report.html`](reports/report.html).
