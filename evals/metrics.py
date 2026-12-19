@@ -1,4 +1,3 @@
-"""Field-level scoring against ground truth."""
 from __future__ import annotations
 
 import unicodedata
@@ -16,12 +15,10 @@ def _norm_str(v):
 def field_matches(field: str, pred, gold) -> bool:
     if field in ("store_name", "invoice_number", "phone", "date", "time", "payment_method"):
         return _norm_str(pred) == _norm_str(gold)
-    return pred == gold  # integers: exact yen
+    return pred == gold
 
 
 def item_scores(pred_items: list[dict], gold_items: list[dict]) -> dict:
-    """Items are scored as a multiset of (name, quantity, price, reduced_rate).
-    An item only counts if every attribute is right."""
     key = lambda i: (_norm_str(i["name"]), i.get("quantity", 1), i["price"], bool(i.get("reduced_rate")))  # noqa: E731
     p, g = Counter(map(key, pred_items)), Counter(map(key, gold_items))
     tp = sum((p & g).values())
@@ -29,7 +26,6 @@ def item_scores(pred_items: list[dict], gold_items: list[dict]) -> dict:
 
 
 def score_one(pred: dict | None, gold: dict) -> dict:
-    """pred is None when the extractor failed or produced schema-invalid output."""
     out = {"fields": {}, "items": None}
     for f in SCALAR_FIELDS:
         out["fields"][f] = pred is not None and field_matches(f, pred.get(f), gold.get(f))

@@ -9,6 +9,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python data/generate.py && git diff --exit-code data/receipts.jsonl   # dataset is reproducible
+      - run: python data/generate.py && git diff --exit-code data/receipts.jsonl
       - run: pytest -q
       - run: python -m evals.run --extractor rules --fail-under 0.95 --gate-tier clean

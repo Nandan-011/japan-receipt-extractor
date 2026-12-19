@@ -1,8 +1,3 @@
-"""Claude extractor: structured outputs into the Pydantic schema, plus one
-validate-and-repair retry when the business-rule checks fail.
-
-Needs credentials: `ant auth login` or ANTHROPIC_API_KEY.
-"""
 from __future__ import annotations
 
 import os
@@ -13,6 +8,7 @@ from ..normalize import normalize
 from ..schema import Receipt, consistency_issues
 
 MODEL = os.environ.get("RECEIPT_MODEL", "claude-opus-5-5")
+EFFORT = os.environ.get("RECEIPT_EFFORT", "low")
 
 SYSTEM = """You extract structured data from OCR text of Japanese retail receipts.
 
@@ -35,35 +31,35 @@ class ClaudeExtractor:
         self.repair = repair
         self.usage = {"input_tokens": 0, "output_tokens": 0, "calls": 0, "repairs": 0}
 
-    def _call(self, messages: list) -> Receipt:
-        resp = self.client.messages.parse(
+    def _call(self, messages: list):
+        resp = self.client.beta.messages.parse(
             model=self.model,
             max_tokens=4000,
             system=SYSTEM,
-            output_config={"effort": "low"},
+            output_config={"effort": EFFORT},
             messages=messages,
             output_format=Receipt,
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
         )
         self.usage["calls"] += 1
         self.usage["input_tokens"] += resp.usage.input_tokens
         self.usage["output_tokens"] += resp.usage.output_tokens
         if resp.stop_reason == "refusal" or resp.parsed_output is None:
             raise ValueError(f"no parsed output (stop_reason={resp.stop_reason})")
-        return resp.parsed_output
+        return resp.parsed_output, resp.content
 
     def extract(self, text: str) -> Receipt:
-        # Send both views: the cleaned text is easier to read, the raw text
-        # keeps anything normalization might have broken.
         prompt = f"<receipt_raw>\n{text}\n</receipt_raw>\n<receipt_normalized>\n{normalize(text)}\n</receipt_normalized>"
         messages = [{"role": "user", "content": prompt}]
-        r = self._call(messages)
+        r, content = self._call(messages)
         issues = consistency_issues(r)
         if issues and self.repair:
             self.usage["repairs"] += 1
             messages += [
-                {"role": "assistant", "content": r.model_dump_json()},
+                {"role": "assistant", "content": content},
                 {"role": "user", "content": "Your extraction fails these checks:\n- " + "\n- ".join(issues)
                  + "\nRe-read the receipt and return a corrected extraction. If the receipt itself is inconsistent, keep what is printed."},
             ]
-            r = self._call(messages)
+            r, _ = self._call(messages)
         return r

@@ -1,12 +1,3 @@
-"""Run an extractor over the labelled set and write scores + a report.
-
-  python -m evals.run --extractor rules
-  python -m evals.run --extractor claude            # needs credentials
-  python -m evals.run --extractor claude --limit 20 # quick, cheaper check
-
-Writes reports/results_<extractor>.json, then rebuilds reports/REPORT.md and
-reports/report.html from every results file present.
-"""
 from __future__ import annotations
 
 import argparse
@@ -30,7 +21,6 @@ REPORTS = ROOT / "reports"
 def load(limit: int | None = None) -> list[dict]:
     rows = [json.loads(l) for l in DATA.read_text(encoding="utf-8").splitlines() if l.strip()]
     if limit:
-        # take an even slice across difficulty tiers
         by = {}
         for r in rows:
             by.setdefault(r["difficulty"], []).append(r)
@@ -59,8 +49,6 @@ def run(name: str, limit: int | None = None) -> dict:
         pred, error, flags = None, None, []
         try:
             receipt = extract(r["text"])
-            # re-validate: the rules extractor builds the model with sentinel
-            # values when it can't find a field, which must count as a failure
             receipt = Receipt.model_validate(receipt.model_dump())
             pred = receipt.model_dump(mode="json")
             flags = consistency_issues(receipt)
@@ -88,7 +76,6 @@ def run(name: str, limit: int | None = None) -> dict:
         },
         "usage": getattr(obj, "usage", None),
     }
-    # How useful are the no-ground-truth consistency checks as a review trigger?
     wrong = [rec for rec in records if not rec["score"]["document_exact"] and rec["pred"]]
     right = [rec for rec in records if rec["score"]["document_exact"]]
     summary["review_flags"] = {

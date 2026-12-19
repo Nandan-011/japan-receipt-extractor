@@ -1,4 +1,3 @@
-"""Build REPORT.md and report.html from every reports/results_*.json."""
 from __future__ import annotations
 
 import html
@@ -111,7 +110,7 @@ def build_markdown(results: list[dict]) -> str:
 
 
 def build_html(results: list[dict]) -> str:
-    colors = {"rules": "#8a8f98", "claude": "#d97757"}
+    colors = {"rules": "#8a8f98", "claude": "#2b5d8a"}
     rows = SCALAR_FIELDS + ["items"]
     bar_h, gap = 14, 10
     h = len(rows) * (bar_h * len(results) + gap) + 30

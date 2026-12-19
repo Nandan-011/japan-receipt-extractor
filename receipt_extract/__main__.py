@@ -1,7 +1,3 @@
-"""Extract one receipt from a text file (or stdin) and print JSON.
-
-  python -m receipt_extract receipt.txt --extractor claude
-"""
 import argparse
 import sys
 

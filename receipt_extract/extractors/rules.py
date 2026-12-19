@@ -1,8 +1,3 @@
-"""Rule-based baseline extractor: regexes and layout heuristics, no model.
-
-It exists to give the LLM extractor something honest to beat, and because a
-cheap deterministic pass is often what you'd ship first at a customer site.
-"""
 from __future__ import annotations
 
 import re
@@ -78,7 +73,6 @@ def extract(text: str) -> Receipt:
             payment = method
             break
 
-    # items sit between the first two separator lines
     seps = [i for i, l in enumerate(lines) if re.fullmatch(r"-{5,}", l)]
     items = []
     if len(seps) >= 2:

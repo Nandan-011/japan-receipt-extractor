@@ -1,5 +1,7 @@
 # Japanese receipt extraction, with an eval suite
 
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white&style=flat-square) ![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?logo=pydantic&logoColor=white&style=flat-square) ![Claude API](https://img.shields.io/badge/Claude%20API-claude--opus--5--5-B85C38?style=flat-square) [![CI](https://github.com/Nandan-011/japan-receipt-extractor/actions/workflows/eval.yml/badge.svg)](https://github.com/Nandan-011/japan-receipt-extractor/actions/workflows/eval.yml) ![License](https://img.shields.io/badge/license-MIT-555?style=flat-square)
+
 Turns OCR text of Japanese receipts (レシート / 領収書) into validated, structured JSON, and **measures how often it's right**, field by field.
 
 ![Eval report: headline scores and accuracy per field](docs/report.png)
@@ -58,7 +60,7 @@ pytest -q                                  # 7 tests, no network
 python -m evals.run --extractor rules      # baseline eval, writes reports/
 
 # Claude extractor
-ant auth login                             # or: export ANTHROPIC_API_KEY=...
+cp .env.example .env                       # paste your key into .env (git-ignored)
 python -m evals.run --extractor claude --limit 20   # quick check on 20 receipts
 python -m evals.run --extractor claude              # full run; report shows both columns
 RECEIPT_MODEL=claude-haiku-5-5 python -m evals.run --extractor claude   # cheaper model, same harness
@@ -77,4 +79,4 @@ The default model is `claude-opus-5-5` at low effort. Swapping models is one env
 
 ## Stack
 
-Python 3.12 · Pydantic v2 · Anthropic Python SDK (structured outputs) · pytest · GitHub Actions. No framework: the whole pipeline is about 700 lines, so every step is readable.
+Python 3.12 · Pydantic v2 · Anthropic Python SDK (structured outputs) · pytest · GitHub Actions. No framework: the whole pipeline is about 650 lines, so every step is readable.

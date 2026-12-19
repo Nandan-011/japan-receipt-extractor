@@ -1,23 +1,3 @@
-"""Generate a labelled set of synthetic Japanese receipts.
-
-Why synthetic: real receipts contain personal data and can't be published.
-The generator controls the ground truth exactly, so every label is correct
-by construction, and it can dial difficulty up on purpose:
-
-  clean  - typical POS printout, consistent labels
-  noisy  - OCR-style damage: full-width digits, O/0 and l/1 swaps, stray spaces,
-           era (令和) dates, ¥ vs 円
-  hard   - layout variation: alternate labels (お会計, ご請求額), spaced labels
-           (合　計), cash tendered/change lines as distractors, tax-inclusive
-           (内税) blocks, items with quantities, missing optional fields
-
-All store names, phone numbers and invoice numbers are fictional.
-
-A fourth tier, heldout, comes from generate_heldout.py: layouts the rule
-baseline was never written against.
-
-Usage: python data/generate.py  ->  writes data/receipts.jsonl
-"""
 from __future__ import annotations
 
 import datetime
@@ -29,7 +9,6 @@ SEED = 20261216
 N_PER_DIFFICULTY = {"clean": 40, "noisy": 40, "hard": 40}
 
 STORES = [
-    # name, kind, area code
     ("サンライズマート 新宿東口店", "konbini", "03"),
     ("まるやまスーパー 梅田店", "super", "06"),
     ("カフェ こもれび 吉祥寺店", "cafe", "0422"),
@@ -41,7 +20,6 @@ STORES = [
 ]
 
 ITEMS = {
-    # (name, unit price, reduced_rate)
     "konbini": [("おにぎり 鮭", 160, True), ("緑茶 500ml", 140, True), ("ボールペン 黒", 120, False),
                 ("からあげ棒", 180, True), ("サンドイッチ たまご", 298, True), ("電池 単3 4本", 498, False),
                 ("ビニール傘", 700, False), ("カップ麺 しょうゆ", 214, True)],
@@ -79,7 +57,6 @@ def to_fullwidth_digits(s: str) -> str:
 
 
 def ocr_damage(line: str, rng: random.Random, p: float) -> str:
-    """Swap look-alike characters the way cheap OCR does, digit context only."""
     out = []
     for i, ch in enumerate(line):
         if ch == "0" and rng.random() < p:
@@ -102,7 +79,6 @@ def make_receipt(rng: random.Random, idx: int, difficulty: str) -> dict:
     hh, mm = rng.randint(7, 22), rng.randint(0, 59)
     pay = rng.choice(list(PAY_LABELS))
 
-    # restaurants: eat-in is always 10%
     catalog = ITEMS["cafe" if kind == "cafe" else kind]
     n_items = rng.randint(1, 6)
     items = []
@@ -110,7 +86,7 @@ def make_receipt(rng: random.Random, idx: int, difficulty: str) -> dict:
         qty = rng.choice([1, 1, 1, 2, 3]) if difficulty == "hard" else 1
         items.append({"name": name, "quantity": qty, "price": unit * qty, "reduced_rate": reduced})
 
-    inclusive = difficulty == "hard" and rng.random() < 0.5  # 内税
+    inclusive = difficulty == "hard" and rng.random() < 0.5
     s8 = sum(i["price"] for i in items if i["reduced_rate"])
     s10 = sum(i["price"] for i in items if not i["reduced_rate"])
     if inclusive:
@@ -126,7 +102,6 @@ def make_receipt(rng: random.Random, idx: int, difficulty: str) -> dict:
         "invoice_number": invoice, "phone": phone if has_phone else None, "items": items,
     }
 
-    # ---- render ----
     style = rng.choice(["yen_prefix", "yen_suffix"]) if difficulty == "clean" else \
         rng.choice(["yen_prefix", "yen_suffix", "fw_yen_prefix"])
     Y = lambda n: yen(n, style)  # noqa: E731

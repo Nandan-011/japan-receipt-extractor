@@ -49,7 +49,6 @@ def test_scoring_counts_schema_failure_as_all_wrong():
 
 
 def test_claude_extractor_repair_loop_with_fake_client():
-    """No network: checks the call shape and that a failed consistency check triggers one repair call."""
     from receipt_extract.extractors.llm import ClaudeExtractor
 
     gold = Receipt.model_validate(ROWS[0]["label"])
@@ -60,10 +59,11 @@ def test_claude_extractor_repair_loop_with_fake_client():
         calls.append(kw)
         out = wrong if len(calls) == 1 else gold
         return SimpleNamespace(parsed_output=out, stop_reason="end_turn",
+                               content=[SimpleNamespace(type="text", text=out.model_dump_json())],
                                usage=SimpleNamespace(input_tokens=10, output_tokens=5))
 
     ex = ClaudeExtractor.__new__(ClaudeExtractor)
-    ex.client = SimpleNamespace(messages=SimpleNamespace(parse=parse))
+    ex.client = SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(parse=parse)))
     ex.model, ex.repair = "test-model", True
     ex.usage = {"input_tokens": 0, "output_tokens": 0, "calls": 0, "repairs": 0}
 

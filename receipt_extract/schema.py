@@ -1,10 +1,3 @@
-"""Output schema for a Japanese retail receipt.
-
-Every extractor (rule-based or LLM) must return data that validates against
-`Receipt`. Validation is strict on format (dates, invoice numbers, phone
-numbers) so that "looks plausible but malformed" output is caught before it
-reaches a downstream system.
-"""
 from __future__ import annotations
 
 import re
@@ -17,8 +10,8 @@ from pydantic import BaseModel, Field, field_validator
 class PaymentMethod(str, Enum):
     cash = "cash"
     credit_card = "credit_card"
-    e_money = "e_money"      # transit IC cards, prepaid e-money
-    qr_code = "qr_code"      # QR / barcode payment apps
+    e_money = "e_money"
+    qr_code = "qr_code"
 
 
 class LineItem(BaseModel):
@@ -81,16 +74,9 @@ SCALAR_FIELDS = [
 
 
 def consistency_issues(r: Receipt) -> list[str]:
-    """Business-rule checks that need no ground truth.
-
-    Used at inference time to flag extractions for human review. The eval
-    measures how many real errors these checks catch.
-    """
     issues = []
     if r.items:
         s = sum(i.price for i in r.items)
-        # 内税 (tax-inclusive) receipts: items sum to the total.
-        # 外税 (tax-exclusive) receipts: items + tax sum to the total.
         if r.total not in (s, s + r.tax_8 + r.tax_10):
             issues.append(f"items sum {s} (+tax {r.tax_8 + r.tax_10}) does not reconcile with total {r.total}")
     if r.tax_8 > r.total * 0.08 + 1 or r.tax_10 > r.total * 0.10 + 1:

@@ -1,18 +1,3 @@
-"""Held-out receipts: layouts the rule-based extractor was NOT written against.
-
-The rules in receipt_extract/extractors/rules.py were developed by looking at
-the clean / noisy / hard tiers. Scoring them only there would be grading your
-own homework (they hit 100%). This tier uses different template families,
-the way a new customer's documents differ from the ones you built on:
-
-- a greeting line above the store name
-- phone as 'Tel.03(1234)5678', invoice number as 'T 1234567890123'
-- dates like 'R7.3.1' or '2025年 3月 1日', times like '午後2時05分'
-- total labelled お支払金額 / 合計金額 / 総合計
-- item price on the next line, dotted leaders, 'x2 @120' quantities,
-  reduced-rate marked '*' or '(軽)'
-- tax lines like '内税額(8%) 34' or '消費税 10% 120'
-"""
 from __future__ import annotations
 
 import datetime
